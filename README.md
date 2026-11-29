@@ -38,6 +38,12 @@ PR 上默认只报本次改动新增行的问题，历史遗留不会一次全�
 
 自己复现：`python stepzero.py examples/broken --format github --fail-on never`。
 
+下面这行是演示用的坏引用，合并前会删掉。
+
+```bash
+kubectl apply -f deploy/this-file-was-renamed.yaml
+```
+
 ## 它查什么
 
 四条规则，都能单独关掉。

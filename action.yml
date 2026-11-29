@@ -1,5 +1,5 @@
-name: 'stepzero'
-description: 'Find broken file references in README code blocks (missing-path, no-makefile, stale numbers). A link checker for local paths in docs.'
+name: 'StepZero README Reference Checker'
+description: 'Find broken file references in README code blocks (missing-path, no-makefile, stale numbers). A local path link checker.'
 author: 'weirong-ui'
 branding:
   icon: 'check-circle'

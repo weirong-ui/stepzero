@@ -1,0 +1,70 @@
+name: 'stepzero'
+description: 'Find broken file references in README code blocks (missing-path, no-makefile, stale numbers). A link checker for local paths in docs.'
+author: 'weirong-ui'
+branding:
+  icon: 'check-circle'
+  color: 'green'
+
+inputs:
+  files:
+    description: 'Space separated Markdown globs. Defaults to README*.md, CONTRIBUTING*.md and docs/**/*.md'
+    required: false
+    default: ''
+  fail-on:
+    description: 'Fail the step on error (default), warning, or never'
+    required: false
+    default: 'error'
+  disable:
+    description: 'Comma separated rule ids to turn off'
+    required: false
+    default: ''
+  changed-only:
+    description: 'On pull requests, only report problems on lines this PR adds. Falls back to a full scan on other events or when the diff cannot be fetched.'
+    required: false
+    default: 'true'
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Collect changed lines
+      id: diff
+      if: ${{ inputs.changed-only == 'true' && github.event_name == 'pull_request' }}
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        GH_API: ${{ github.api_url }}
+        GH_REPO: ${{ github.repository }}
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+      run: |
+        set -euo pipefail
+        out="$(mktemp)"
+        if curl -sSf \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "$GH_API/repos/$GH_REPO/pulls/$PR_NUMBER/files?per_page=100" \
+            -o "$out"; then
+          echo "path=$out" >> "$GITHUB_OUTPUT"
+        else
+          echo "::notice::stepzero 取不到 PR diff，退回全量扫描"
+        fi
+
+    - name: Check README commands
+      shell: bash
+      env:
+        SZ_FILES: ${{ inputs.files }}
+        SZ_FAIL_ON: ${{ inputs.fail-on }}
+        SZ_DISABLE: ${{ inputs.disable }}
+        SZ_PR_FILES: ${{ steps.diff.outputs.path }}
+      run: |
+        set -euo pipefail
+        if command -v python3 >/dev/null 2>&1; then PY=python3; else PY=python; fi
+        args=(--format github --fail-on "$SZ_FAIL_ON")
+        if [ -n "$SZ_DISABLE" ]; then args+=(--disable "$SZ_DISABLE"); fi
+        if [ -n "$SZ_FILES" ]; then
+          read -ra globs <<< "$SZ_FILES"
+          for g in "${globs[@]}"; do args+=(--files "$g"); done
+        fi
+        if [ -n "$SZ_PR_FILES" ] && [ -s "$SZ_PR_FILES" ]; then
+          args+=(--pr-files "$SZ_PR_FILES")
+        fi
+        "$PY" "${{ github.action_path }}/stepzero.py" "${args[@]}"

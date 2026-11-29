@@ -1,0 +1,31 @@
+name: self-test
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unit tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Dogfood on this repo
+        run: python3 stepzero.py . --format github --fail-on error
+      - name: Broken example must be caught
+        run: |
+          if python3 stepzero.py examples/broken --format github --fail-on error; then
+            echo "::error::broken example 没有被抓到"
+            exit 1
+          fi
+          echo "broken example 按预期被拦下"
+      - name: Changed-lines filtering
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          Path('/tmp/sz.diff').write_text(
+              'diff --git a/README.md b/README.md\n'
+              '--- a/README.md\n'
+              '+++ b/README.md\n'
+              '@@ -1 +1 @@\n'
+              '+placeholder\n', encoding='utf-8')
+          PY
+          python3 stepzero.py examples/broken --diff-file /tmp/sz.diff \
+            --format github --fail-on never

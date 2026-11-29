@@ -25,7 +25,13 @@ PR 上默认只报本次改动新增行的问题，历史遗留不会一次全�
 
 ## 报错长什么样
 
-下面这段是 `examples/broken` 真实跑出来的 `--format github` 输出，不是示意图。GitHub Actions 收到这种格式就会在 PR 对应行上标 annotation。
+下面是一次真实 PR 上跑出来的结果。那个 PR 故意在 README 里写了一行指向不存在文件的命令，stepzero 在对应行标了出来。
+
+![stepzero 在 PR 上标出的 annotation](docs/annotation.png)
+
+截图里还有一条 Node.js 20 的提示，来自 `actions/checkout`，跟 stepzero 无关。
+
+对应的原始输出长这样，是 `examples/broken` 真实跑出来的 `--format github`，不是示意图。GitHub Actions 收到这种格式就会在 PR 对应行上标 annotation。
 
 ```text
 ::error file=README.md,line=6,title=stepzero/no-makefile::用了 make，但仓库里没有 Makefile README 让人跑 `make build`，仓库根目录找不到 Makefile。 改法：补 Makefile，或者把命令换成实际能跑的那条。
@@ -37,6 +43,7 @@ PR 上默认只报本次改动新增行的问题，历史遗留不会一次全�
 ```
 
 自己复现：`python stepzero.py examples/broken --format github --fail-on never`。
+
 
 ## 它查什么
 

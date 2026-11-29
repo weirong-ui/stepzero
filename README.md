@@ -1,6 +1,7 @@
 # stepzero
 
 [![self-test](https://github.com/weirong-ui/stepzero/actions/workflows/self-test.yml/badge.svg)](https://github.com/weirong-ui/stepzero/actions/workflows/self-test.yml)
+[![Marketplace](https://img.shields.io/badge/Marketplace-StepZero%20README%20Reference%20Checker-blue?logo=github)](https://github.com/marketplace/actions/stepzero-readme-reference-checker)
 
 检查 README 里照着敲的第一步是不是已经失效。装成 GitHub Action 之后，每个 PR 自动跑一次，只在发现问题时在对应行上说一句。扫的是你自己的仓库文件，脚本本身不联网，不读仓库外的东西。
 
@@ -121,14 +122,13 @@ README 写得对不对它管不了，它只管里面引用的文件还在不在�
 
 ## 发布到 GitHub Marketplace
 
-仓库推上去之后，发布这一步要仓库所有者本人点，需要接受开发者协议和 2FA。流程：
+已经上架：[StepZero README Reference Checker](https://github.com/marketplace/actions/stepzero-readme-reference-checker)。release 是 `v1`，分类选的 `Code review` 和 `Utilities`。
 
-1. 打开仓库的 `action.yml`，页面顶部会有「Draft a release」横幅。
-2. 勾选「Publish this Action to the GitHub Marketplace」。第一次会提示接受 GitHub Marketplace Developer Agreement。
-3. Primary Category 选 `Code review`，另一个选 `Utilities`。
-4. tag 填 `v1`，发 release。
+发布页的校验卡过两处。`name` 不能和已有的 action、用户或组织重名，仓库叫 stepzero，但 GitHub 上已经有个叫 stepzero 的用户，所以显示名改成 `StepZero README Reference Checker`。`description` 上限 125 字符，超了会直接挡住，现在这版是 120。
 
-Marketplace 页面用的是 `action.yml` 里的 `name`、`description` 和发布时选的分类，关键词放在 description 里才搜得到。发布要求公开仓库、根目录只有一个 `action.yml`、`name` 在 Marketplace 里没被占用，符合就立即上架，GitHub 不审核。
+Marketplace 页面用的是 `action.yml` 里的 `name`、`description` 和发布时选的分类，关键词放在 description 里才搜得到。发布要求公开仓库、根目录只有一个 `action.yml`，符合就立即上架，GitHub 不审核。第一次发布要接受 GitHub Marketplace Developer Agreement，提交 release 时还会要求账号二次验证。
+
+第三方 action 页面底部会有 GitHub 的免责声明，说它未经 GitHub 认证，这是所有社区 action 都有的，不影响使用。
 
 ## 开发
 
